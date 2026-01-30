@@ -1,0 +1,315 @@
+{%- comment -%}
+  File: sections/custom-header.liquid
+  Custom OS 2.0 Header (fixed, state-driven, modular)
+{%- endcomment -%}
+
+{{ 'custom-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'custom-header.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign sticky_enabled = section.settings.enable_sticky
+  assign transparent_home = section.settings.transparent_home
+  assign show_account = section.settings.show_account
+  assign show_cart = section.settings.show_cart
+  assign menu_handle = section.settings.menu
+  assign logo_image = section.settings.logo_image
+  assign logo_width = section.settings.logo_width
+  assign logo_max_width = logo_width | append: 'px'
+-%}
+
+<header
+  class="c-header{% if sticky_enabled %} c-header--sticky{% endif %}{% if transparent_home %} c-header--transparent-home{% endif %}"
+  data-custom-header
+  role="banner"
+>
+  <div class="c-header__inner" data-custom-header-inner>
+    <a class="c-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {%- if logo_image != blank -%}
+        {%- liquid
+          assign logo_url = logo_image | image_url: width: logo_width
+          assign logo_alt = logo_image.alt | default: shop.name
+        -%}
+        <img
+          src="{{ logo_url }}"
+          alt="{{ logo_alt | escape }}"
+          class="c-header__logo-image"
+          width="{{ logo_width }}"
+          style="max-width: {{ logo_max_width }}; height: auto; width: auto;"
+          loading="eager"
+        >
+      {%- else -%}
+        <span class="c-header__logo-text">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    <nav class="c-header__nav" aria-label="Primary">
+      {%- if menu_handle != blank and linklists[menu_handle] != blank -%}
+        <ul class="c-header__nav-list">
+          {%- for link in linklists[menu_handle].links -%}
+            {%- liquid
+              assign has_dropdown = false
+              if link.links.size > 0
+                assign has_dropdown = true
+              endif
+            -%}
+            <li class="c-header__nav-item{% if has_dropdown %} c-header__nav-item--has-dropdown{% endif %}" data-nav-item>
+              <a 
+                class="c-header__nav-link{% if has_dropdown %} c-header__nav-link--has-dropdown{% endif %}" 
+                href="{{ link.url }}"
+                {% if has_dropdown %}
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  data-mega-menu-trigger
+                {% endif %}
+              >
+                {{ link.title }}
+                {%- if has_dropdown -%}
+                  <span class="c-header__nav-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                {%- endif -%}
+              </a>
+              {%- if has_dropdown -%}
+                <div class="c-header__mega-menu" data-mega-menu>
+                  <div class="c-header__mega-menu-inner">
+                    <div class="c-header__mega-menu-content">
+                      {%- if link.links.size > 0 -%}
+                        <div class="c-header__mega-menu-columns">
+                          {%- for child_link in link.links -%}
+                            <div class="c-header__mega-menu-column">
+                              <a href="{{ child_link.url }}" class="c-header__mega-menu-title">{{ child_link.title }}</a>
+                              {%- if child_link.links.size > 0 -%}
+                                <ul class="c-header__mega-menu-list">
+                                  {%- for grandchild_link in child_link.links -%}
+                                    <li>
+                                      <a href="{{ grandchild_link.url }}" class="c-header__mega-menu-link">{{ grandchild_link.title }}</a>
+                                    </li>
+                                  {%- endfor -%}
+                                </ul>
+                              {%- endif -%}
+                            </div>
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="c-header__nav-placeholder" aria-hidden="true">Navigation</div>
+      {%- endif -%}
+    </nav>
+
+    <div class="c-header__actions" data-custom-header-actions>
+      {%- if show_cart -%}
+        <a class="c-header__icon-btn c-header__icon-btn--cart" href="{{ routes.cart_url }}" aria-label="Cart">
+          <span class="c-header__btn-fill" aria-hidden="true"></span>
+
+          <span class="c-header__icon-stack" aria-hidden="true">
+            <span class="c-header__icon c-header__icon--base">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" focusable="false" role="img">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                  stroke-width="var(--icon-stroke-width, 1.5)"
+                  d="M3.392 6.875h13.216v8.016c0 .567-.224 1.112-.624 1.513-.4.402-.941.627-1.506.627H5.522a2.13 2.13 0 0 1-1.506-.627 2.15 2.15 0 0 1-.624-1.513zM8.818 2.969h2.333c.618 0 1.211.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.313c0-.622.246-1.218.683-1.658a2.33 2.33 0 0 1 1.65-.686" />
+              </svg>
+            </span>
+
+            <span class="c-header__icon c-header__icon--hover">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" focusable="false" role="img">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                  stroke-width="var(--icon-stroke-width, 1.5)"
+                  d="M3.392 6.875h13.216v8.016c0 .567-.224 1.112-.624 1.513-.4.402-.941.627-1.506.627H5.522a2.13 2.13 0 0 1-1.506-.627 2.15 2.15 0 0 1-.624-1.513zM8.818 2.969h2.333c.618 0 1.211.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.313c0-.622.246-1.218.683-1.658a2.33 2.33 0 0 1 1.65-.686" />
+              </svg>
+            </span>
+          </span>
+
+          {%- assign cart_count = cart.item_count | default: 0 -%}
+          <span class="c-header__badge{% if cart_count > 0 %} is-visible{% endif %}" data-cart-count aria-live="polite">
+            {{ cart_count }}
+          </span>
+        </a>
+      {%- endif -%}
+
+      {%- if show_account -%}
+        <div class="c-header__account" data-account-root>
+          <button
+            class="c-header__icon-btn c-header__icon-btn--account"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="HeaderAccountDropdown-{{ section.id }}"
+            data-account-toggle
+          >
+            <span class="c-header__btn-fill" aria-hidden="true"></span>
+
+            <span class="c-header__icon-stack" aria-hidden="true">
+              <span class="c-header__icon c-header__icon--base">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" focusable="false" role="img">
+                  <circle cx="10" cy="6.5" r="2.75" stroke="currentColor" stroke-width="var(--icon-stroke-width, 1.5)" />
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="var(--icon-stroke-width, 1.5)"
+                    d="m5.172 14.591-.437.786a.588.588 0 0 0 .514.873h9.502a.588.588 0 0 0 .514-.873l-.437-.786a5.523 5.523 0 0 0-9.656 0" />
+                </svg>
+              </span>
+
+              <span class="c-header__icon c-header__icon--hover">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" focusable="false" role="img">
+                  <circle cx="10" cy="6.5" r="2.75" stroke="currentColor" stroke-width="var(--icon-stroke-width, 1.5)" />
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="var(--icon-stroke-width, 1.5)"
+                    d="m5.172 14.591-.437.786a.588.588 0 0 0 .514.873h9.502a.588.588 0 0 0 .514-.873l-.437-.786a5.523 5.523 0 0 0-9.656 0" />
+                </svg>
+              </span>
+            </span>
+
+            <span class="c-header__sr-only">Account</span>
+          </button>
+
+          <div
+            id="HeaderAccountDropdown-{{ section.id }}"
+            class="c-header__dropdown"
+            role="menu"
+            aria-label="Account menu"
+            data-account-dropdown
+          >
+            <div class="c-header__dropdown-panel">
+              {%- if customer -%}
+                <a class="c-header__dropdown-link" href="{{ routes.account_url }}" role="menuitem">My account</a>
+                <a class="c-header__dropdown-link" href="{{ routes.account_logout_url }}" role="menuitem">Log out</a>
+              {%- else -%}
+                <a class="c-header__dropdown-link" href="{{ routes.account_login_url }}" role="menuitem">Log in</a>
+                <a class="c-header__dropdown-link" href="{{ routes.account_register_url }}" role="menuitem">Create account</a>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <button
+        class="c-header__menu-toggle"
+        type="button"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="HeaderMobileNav-{{ section.id }}"
+        data-nav-toggle
+      >
+        <span class="c-header__toggle-ink" aria-hidden="true"></span>
+
+        <span class="c-header__toggle-icon" aria-hidden="true">
+          <span class="c-header__burger">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="24" height="24" fill="currentColor" focusable="false" role="img">
+              <path d="M 0 9 L 0 11 L 50 11 L 50 9 Z M 0 24 L 0 26 L 50 26 L 50 24 Z M 0 39 L 0 41 L 50 41 L 50 39 Z"/>
+            </svg>
+          </span>
+
+          <span class="c-header__close">
+            <span class="c-header__close-line"></span>
+            <span class="c-header__close-line"></span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div id="HeaderMobileNav-{{ section.id }}" class="c-header__mobile-nav" data-mobile-nav>
+    {%- if menu_handle != blank and linklists[menu_handle] != blank -%}
+      <ul class="c-header__mobile-list">
+        {%- for link in linklists[menu_handle].links -%}
+          {%- liquid
+            assign has_mobile_dropdown = false
+            if link.links.size > 0
+              assign has_mobile_dropdown = true
+            endif
+          -%}
+          <li class="c-header__mobile-item{% if has_mobile_dropdown %} c-header__mobile-item--has-dropdown{% endif %}">
+            <a class="c-header__mobile-link" href="{{ link.url }}">{{ link.title }}</a>
+            {%- if has_mobile_dropdown -%}
+              <button class="c-header__mobile-toggle" type="button" aria-expanded="false" data-mobile-dropdown-toggle>
+                <span class="c-header__mobile-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+              <ul class="c-header__mobile-sublist" data-mobile-dropdown>
+                {%- for child_link in link.links -%}
+                  <li>
+                    <a class="c-header__mobile-sublink" href="{{ child_link.url }}">{{ child_link.title }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="c-header__mobile-placeholder" aria-hidden="true">Menu</div>
+    {%- endif -%}
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Custom Header (Advanced)",
+  "tag": "section",
+  "class": "section-custom-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo image",
+      "info": "Upload your logo image. If no logo is uploaded, the shop name will be displayed as text."
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width (px)",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "default": 150,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Enable sticky (fixed) header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_home",
+      "label": "Transparent on homepage (until interaction)",
+      "default": true
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Primary menu",
+      "info": "Create a menu with nested items to enable mega menu. Menu items with children will automatically show as mega menu dropdowns."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart icon",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Header (Advanced)"
+    }
+  ]
+}
+{% endschema %}
